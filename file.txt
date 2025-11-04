@@ -1,0 +1,1221 @@
+1. ServiceCategory Entity
+javapackage com.easehome.entity;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Entity
+@Table(name = "service_categories")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class ServiceCategory {
+    
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    
+    @Column(nullable = false, unique = true)
+    private String name;
+    
+    @Column(columnDefinition = "TEXT")
+    private String description;
+}
+2. ServiceProvided Entity
+javapackage com.easehome.entity;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "services_provided")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class ServiceProvided {
+    
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    
+    @Column(nullable = false)
+    private String name;
+    
+    @Column(columnDefinition = "TEXT")
+    private String description;
+    
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal price;
+    
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "service_category", nullable = false)
+    private ServiceCategory serviceCategory;
+    
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "provided_by", nullable = false)
+    private ServiceProviderUser providedBy;
+    
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+    
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+    
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
+    
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
+}
+3. ServiceProviderUser Entity
+javapackage com.easehome.entity;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "service_provider_user")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class ServiceProviderUser {
+    
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
+    private User user;
+    
+    @Column(columnDefinition = "TEXT")
+    private String bio;
+    
+    @Enumerated(EnumType.STRING)
+    @Column(name = "approval_status")
+    private ApprovalStatus approvalStatus = ApprovalStatus.PENDING;
+    
+    @Column(columnDefinition = "json")
+    private String certifications;
+    
+    @Column(columnDefinition = "json")
+    private String skills;
+    
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+    
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+    
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
+    
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
+}
+4. Booking Entity
+javapackage com.easehome.entity;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "booking")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class Booking {
+    
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", nullable = false)
+    private User customer;
+    
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "provider_id", nullable = false)
+    private ServiceProviderUser provider;
+    
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "service_id", nullable = false)
+    private ServiceProvided service;
+    
+    @Column(name = "start_time", nullable = false)
+    private LocalDateTime startTime;
+    
+    @Column(name = "end_time", nullable = false)
+    private LocalDateTime endTime;
+    
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private BookingStatus status = BookingStatus.PENDING;
+    
+    @Column(name = "service_address", columnDefinition = "TEXT")
+    private String serviceAddress;
+    
+    @Column(name = "special_instructions", columnDefinition = "TEXT")
+    private String specialInstructions;
+    
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+    
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+    
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
+    
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
+}
+5. Rating Entity (renamed from review_table)
+javapackage com.easehome.entity;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "rating_table")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class Rating {
+    
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "booking_id", nullable = false)
+    private Booking booking;
+    
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", nullable = false)
+    private User customer;
+    
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "provider_id", nullable = false)
+    private ServiceProviderUser provider;
+    
+    @Column(nullable = false)
+    private Double rating; // 1.0 to 5.0
+    
+    @Column(columnDefinition = "TEXT")
+    private String comment;
+    
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+    
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+    
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
+    
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
+}
+6. Enums
+javapackage com.easehome.enums;
+
+public enum ApprovalStatus {
+    PENDING,
+    APPROVED,
+    REJECTED
+}
+javapackage com.easehome.enums;
+
+public enum BookingStatus {
+    PENDING,
+    CONFIRMED,
+    IN_PROGRESS,
+    COMPLETED,
+    CANCELLED
+}
+DTOs
+Service Category DTOs
+javapackage com.easehome.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+
+@Data
+public class ServiceCategoryDTO {
+    private Long id;
+    
+    @NotBlank(message = "Category name is required")
+    private String name;
+    
+    private String description;
+}
+Service Provider DTOs
+javapackage com.easehome.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+import java.util.List;
+
+@Data
+public class ServiceProviderProfileDTO {
+    private Long id;
+    private Long userId;
+    
+    @NotBlank(message = "Bio is required")
+    private String bio;
+    
+    private String approvalStatus;
+    private List<String> certifications;
+    private List<String> skills;
+    private String name;
+    private String email;
+    private String phone;
+}
+javapackage com.easehome.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+import java.math.BigDecimal;
+
+@Data
+public class ServiceProvidedDTO {
+    private Long id;
+    
+    @NotBlank(message = "Service name is required")
+    private String name;
+    
+    private String description;
+    
+    @NotNull(message = "Price is required")
+    private BigDecimal price;
+    
+    @NotNull(message = "Service category is required")
+    private Long serviceCategoryId;
+    
+    private String categoryName;
+    private Long providerId;
+    private String providerName;
+}
+Booking DTOs
+javapackage com.easehome.dto;
+
+import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+import java.time.LocalDateTime;
+
+@Data
+public class BookingRequestDTO {
+    
+    @NotNull(message = "Service ID is required")
+    private Long serviceId;
+    
+    @NotNull(message = "Provider ID is required")
+    private Long providerId;
+    
+    @NotNull(message = "Start time is required")
+    @Future(message = "Start time must be in the future")
+    private LocalDateTime startTime;
+    
+    @NotNull(message = "End time is required")
+    private LocalDateTime endTime;
+    
+    @NotBlank(message = "Service address is required")
+    private String serviceAddress;
+    
+    private String specialInstructions;
+}
+javapackage com.easehome.dto;
+
+import lombok.Data;
+import java.time.LocalDateTime;
+
+@Data
+public class BookingResponseDTO {
+    private Long id;
+    private Long customerId;
+    private String customerName;
+    private Long providerId;
+    private String providerName;
+    private Long serviceId;
+    private String serviceName;
+    private LocalDateTime startTime;
+    private LocalDateTime endTime;
+    private String status;
+    private String serviceAddress;
+    private String specialInstructions;
+    private LocalDateTime createdAt;
+}
+Repositories
+javapackage com.easehome.repository;
+
+import com.easehome.entity.ServiceCategory;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+import java.util.Optional;
+
+@Repository
+public interface ServiceCategoryRepository extends JpaRepository<ServiceCategory, Long> {
+    Optional<ServiceCategory> findByName(String name);
+    boolean existsByName(String name);
+}
+javapackage com.easehome.repository;
+
+import com.easehome.entity.ServiceProviderUser;
+import com.easehome.enums.ApprovalStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+import java.util.Optional;
+
+@Repository
+public interface ServiceProviderRepository extends JpaRepository<ServiceProviderUser, Long> {
+    Optional<ServiceProviderUser> findByUserId(Long userId);
+    Page<ServiceProviderUser> findByApprovalStatus(ApprovalStatus status, Pageable pageable);
+    
+    @Query("SELECT sp FROM ServiceProviderUser sp WHERE sp.approvalStatus = 'APPROVED'")
+    Page<ServiceProviderUser> findAllApproved(Pageable pageable);
+}
+javapackage com.easehome.repository;
+
+import com.easehome.entity.ServiceProvided;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+import java.util.List;
+
+@Repository
+public interface ServiceProvidedRepository extends JpaRepository<ServiceProvided, Long> {
+    
+    Page<ServiceProvided> findByServiceCategoryId(Long categoryId, Pageable pageable);
+    
+    List<ServiceProvided> findByProvidedById(Long providerId);
+    
+    @Query("SELECT s FROM ServiceProvided s WHERE " +
+           "LOWER(s.name) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+           "LOWER(s.description) LIKE LOWER(CONCAT('%', :keyword, '%'))")
+    Page<ServiceProvided> searchServices(@Param("keyword") String keyword, Pageable pageable);
+    
+    @Query("SELECT s FROM ServiceProvided s WHERE s.serviceCategory.id = :categoryId " +
+           "AND s.providedBy.approvalStatus = 'APPROVED'")
+    Page<ServiceProvided> findByCategoryAndApprovedProvider(@Param("categoryId") Long categoryId, Pageable pageable);
+}
+javapackage com.easehome.repository;
+
+import com.easehome.entity.Booking;
+import com.easehome.enums.BookingStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Repository
+public interface BookingRepository extends JpaRepository<Booking, Long> {
+    
+    Page<Booking> findByCustomerId(Long customerId, Pageable pageable);
+    
+    Page<Booking> findByProviderId(Long providerId, Pageable pageable);
+    
+    Page<Booking> findByStatus(BookingStatus status, Pageable pageable);
+    
+    @Query("SELECT b FROM Booking b WHERE b.provider.id = :providerId " +
+           "AND b.startTime < :endTime AND b.endTime > :startTime " +
+           "AND b.status NOT IN ('CANCELLED', 'COMPLETED')")
+    List<Booking> findConflictingBookings(
+        @Param("providerId") Long providerId,
+        @Param("startTime") LocalDateTime startTime,
+        @Param("endTime") LocalDateTime endTime
+    );
+}
+Services
+Service Category Service
+javapackage com.easehome.service;
+
+import com.easehome.dto.ServiceCategoryDTO;
+import com.easehome.entity.ServiceCategory;
+import com.easehome.exception.ResourceAlreadyExistsException;
+import com.easehome.exception.ResourceNotFoundException;
+import com.easehome.repository.ServiceCategoryRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class ServiceCategoryService {
+    
+    private final ServiceCategoryRepository categoryRepository;
+    
+    @Transactional
+    public ServiceCategoryDTO createCategory(ServiceCategoryDTO dto) {
+        if (categoryRepository.existsByName(dto.getName())) {
+            throw new ResourceAlreadyExistsException("Category with name '" + dto.getName() + "' already exists");
+        }
+        
+        ServiceCategory category = new ServiceCategory();
+        category.setName(dto.getName());
+        category.setDescription(dto.getDescription());
+        
+        ServiceCategory saved = categoryRepository.save(category);
+        return mapToDTO(saved);
+    }
+    
+    @Transactional(readOnly = true)
+    public Page<ServiceCategoryDTO> getAllCategories(Pageable pageable) {
+        return categoryRepository.findAll(pageable).map(this::mapToDTO);
+    }
+    
+    @Transactional(readOnly = true)
+    public ServiceCategoryDTO getCategoryById(Long id) {
+        ServiceCategory category = categoryRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + id));
+        return mapToDTO(category);
+    }
+    
+    @Transactional
+    public ServiceCategoryDTO updateCategory(Long id, ServiceCategoryDTO dto) {
+        ServiceCategory category = categoryRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + id));
+        
+        if (!category.getName().equals(dto.getName()) && categoryRepository.existsByName(dto.getName())) {
+            throw new ResourceAlreadyExistsException("Category with name '" + dto.getName() + "' already exists");
+        }
+        
+        category.setName(dto.getName());
+        category.setDescription(dto.getDescription());
+        
+        ServiceCategory updated = categoryRepository.save(category);
+        return mapToDTO(updated);
+    }
+    
+    @Transactional
+    public void deleteCategory(Long id) {
+        if (!categoryRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Category not found with id: " + id);
+        }
+        categoryRepository.deleteById(id);
+    }
+    
+    private ServiceCategoryDTO mapToDTO(ServiceCategory category) {
+        ServiceCategoryDTO dto = new ServiceCategoryDTO();
+        dto.setId(category.getId());
+        dto.setName(category.getName());
+        dto.setDescription(category.getDescription());
+        return dto;
+    }
+}
+Service Provider Service
+javapackage com.easehome.service;
+
+import com.easehome.dto.ServiceProviderProfileDTO;
+import com.easehome.entity.ServiceProviderUser;
+import com.easehome.entity.User;
+import com.easehome.enums.ApprovalStatus;
+import com.easehome.exception.ResourceAlreadyExistsException;
+import com.easehome.exception.ResourceNotFoundException;
+import com.easehome.repository.ServiceProviderRepository;
+import com.easehome.repository.UserRepository;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class ServiceProviderService {
+    
+    private final ServiceProviderRepository providerRepository;
+    private final UserRepository userRepository;
+    private final ObjectMapper objectMapper;
+    
+    @Transactional
+    public ServiceProviderProfileDTO createProfile(Long userId, ServiceProviderProfileDTO dto) {
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
+        
+        if (providerRepository.findByUserId(userId).isPresent()) {
+            throw new ResourceAlreadyExistsException("Provider profile already exists for this user");
+        }
+        
+        ServiceProviderUser provider = new ServiceProviderUser();
+        provider.setUser(user);
+        provider.setBio(dto.getBio());
+        provider.setApprovalStatus(ApprovalStatus.PENDING);
+        
+        try {
+            if (dto.getCertifications() != null) {
+                provider.setCertifications(objectMapper.writeValueAsString(dto.getCertifications()));
+            }
+            if (dto.getSkills() != null) {
+                provider.setSkills(objectMapper.writeValueAsString(dto.getSkills()));
+            }
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Error processing JSON data", e);
+        }
+        
+        ServiceProviderUser saved = providerRepository.save(provider);
+        return mapToDTO(saved);
+    }
+    
+    @Transactional(readOnly = true)
+    public ServiceProviderProfileDTO getProfileByUserId(Long userId) {
+        ServiceProviderUser provider = providerRepository.findByUserId(userId)
+            .orElseThrow(() -> new ResourceNotFoundException("Provider profile not found for user id: " + userId));
+        return mapToDTO(provider);
+    }
+    
+    @Transactional(readOnly = true)
+    public Page<ServiceProviderProfileDTO> getAllApprovedProviders(Pageable pageable) {
+        return providerRepository.findAllApproved(pageable).map(this::mapToDTO);
+    }
+    
+    @Transactional
+    public ServiceProviderProfileDTO updateProfile(Long userId, ServiceProviderProfileDTO dto) {
+        ServiceProviderUser provider = providerRepository.findByUserId(userId)
+            .orElseThrow(() -> new ResourceNotFoundException("Provider profile not found for user id: " + userId));
+        
+        provider.setBio(dto.getBio());
+        
+        try {
+            if (dto.getCertifications() != null) {
+                provider.setCertifications(objectMapper.writeValueAsString(dto.getCertifications()));
+            }
+            if (dto.getSkills() != null) {
+                provider.setSkills(objectMapper.writeValueAsString(dto.getSkills()));
+            }
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Error processing JSON data", e);
+        }
+        
+        ServiceProviderUser updated = providerRepository.save(provider);
+        return mapToDTO(updated);
+    }
+    
+    @SuppressWarnings("unchecked")
+    private ServiceProviderProfileDTO mapToDTO(ServiceProviderUser provider) {
+        ServiceProviderProfileDTO dto = new ServiceProviderProfileDTO();
+        dto.setId(provider.getId());
+        dto.setUserId(provider.getUser().getId());
+        dto.setBio(provider.getBio());
+        dto.setApprovalStatus(provider.getApprovalStatus().name());
+        dto.setName(provider.getUser().getName());
+        dto.setEmail(provider.getUser().getEmail());
+        dto.setPhone(provider.getUser().getPhone());
+        
+        try {
+            if (provider.getCertifications() != null) {
+                dto.setCertifications(objectMapper.readValue(provider.getCertifications(), List.class));
+            }
+            if (provider.getSkills() != null) {
+                dto.setSkills(objectMapper.readValue(provider.getSkills(), List.class));
+            }
+        } catch (JsonProcessingException e) {
+            // Handle gracefully
+        }
+        
+        return dto;
+    }
+}
+Service Provided Service
+javapackage com.easehome.service;
+
+import com.easehome.dto.ServiceProvidedDTO;
+import com.easehome.entity.ServiceCategory;
+import com.easehome.entity.ServiceProvided;
+import com.easehome.entity.ServiceProviderUser;
+import com.easehome.exception.ResourceNotFoundException;
+import com.easehome.repository.ServiceCategoryRepository;
+import com.easehome.repository.ServiceProvidedRepository;
+import com.easehome.repository.ServiceProviderRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class ServiceProvidedService {
+    
+    private final ServiceProvidedRepository serviceRepository;
+    private final ServiceProviderRepository providerRepository;
+    private final ServiceCategoryRepository categoryRepository;
+    
+    @Transactional
+    public ServiceProvidedDTO createService(Long providerId, ServiceProvidedDTO dto) {
+        ServiceProviderUser provider = providerRepository.findById(providerId)
+            .orElseThrow(() -> new ResourceNotFoundException("Provider not found with id: " + providerId));
+        
+        ServiceCategory category = categoryRepository.findById(dto.getServiceCategoryId())
+            .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + dto.getServiceCategoryId()));
+        
+        ServiceProvided service = new ServiceProvided();
+        service.setName(dto.getName());
+        service.setDescription(dto.getDescription());
+        service.setPrice(dto.getPrice());
+        service.setServiceCategory(category);
+        service.setProvidedBy(provider);
+        
+        ServiceProvided saved = serviceRepository.save(service);
+        return mapToDTO(saved);
+    }
+    
+    @Transactional(readOnly = true)
+    public Page<ServiceProvidedDTO> searchServices(String keyword, Pageable pageable) {
+        if (keyword == null || keyword.trim().isEmpty()) {
+            return serviceRepository.findAll(pageable).map(this::mapToDTO);
+        }
+        return serviceRepository.searchServices(keyword, pageable).map(this::mapToDTO);
+    }
+    
+    @Transactional(readOnly = true)
+    public Page<ServiceProvidedDTO> getServicesByCategory(Long categoryId, Pageable pageable) {
+        return serviceRepository.findByCategoryAndApprovedProvider(categoryId, pageable)
+            .map(this::mapToDTO);
+    }
+    
+    @Transactional(readOnly = true)
+    public List<ServiceProvidedDTO> getServicesByProvider(Long providerId) {
+        return serviceRepository.findByProvidedById(providerId).stream()
+            .map(this::mapToDTO)
+            .collect(Collectors.toList());
+    }
+    
+    @Transactional(readOnly = true)
+    public ServiceProvidedDTO getServiceById(Long id) {
+        ServiceProvided service = serviceRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Service not found with id: " + id));
+        return mapToDTO(service);
+    }
+    
+    @Transactional
+    public ServiceProvidedDTO updateService(Long providerId, Long serviceId, ServiceProvidedDTO dto) {
+        ServiceProvided service = serviceRepository.findById(serviceId)
+            .orElseThrow(() -> new ResourceNotFoundException("Service not found with id: " + serviceId));
+        
+        if (!service.getProvidedBy().getId().equals(providerId)) {
+            throw new IllegalArgumentException("Service does not belong to this provider");
+        }
+        
+        if (dto.getServiceCategoryId() != null) {
+            ServiceCategory category = categoryRepository.findById(dto.getServiceCategoryId())
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
+            service.setServiceCategory(category);
+        }
+        
+        service.setName(dto.getName());
+        service.setDescription(dto.getDescription());
+        service.setPrice(dto.getPrice());
+        
+        ServiceProvided updated = serviceRepository.save(service);
+        return mapToDTO(updated);
+    }
+    
+    @Transactional
+    public void deleteService(Long providerId, Long serviceId) {
+        ServiceProvided service = serviceRepository.findById(serviceId)
+            .orElseThrow(() -> new ResourceNotFoundException("Service not found with id: " + serviceId));
+        
+        if (!service.getProvidedBy().getId().equals(providerId)) {
+            throw new IllegalArgumentException("Service does not belong to this provider");
+        }
+        
+        serviceRepository.delete(service);
+    }
+    
+    private ServiceProvidedDTO mapToDTO(ServiceProvided service) {
+        ServiceProvidedDTO dto = new ServiceProvidedDTO();
+        dto.setId(service.getId());
+        dto.setName(service.getName());
+        dto.setDescription(service.getDescription());
+        dto.setPrice(service.getPrice());
+        dto.setServiceCategoryId(service.getServiceCategory().getId());
+        dto.setCategoryName(service.getServiceCategory().getName());
+        dto.setProviderId(service.getProvidedBy().getId());
+        dto.setProviderName(service.getProvidedBy().getUser().getName());
+        return dto;
+    }
+}
+Booking Service
+javapackage com.easehome.service;
+
+import com.easehome.dto.BookingRequestDTO;
+import com.easehome.dto.BookingResponseDTO;
+import com.easehome.entity.Booking;
+import com.easehome.entity.ServiceProvided;
+import com.easehome.entity.ServiceProviderUser;
+import com.easehome.entity.User;
+import com.easehome.enums.BookingStatus;
+import com.easehome.exception.BookingConflictException;
+import com.easehome.exception.ResourceNotFoundException;
+import com.easehome.repository.BookingRepository;
+import com.easehome.repository.ServiceProvidedRepository;
+import com.easehome.repository.ServiceProviderRepository;
+import com.easehome.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class BookingService {
+    
+    private final BookingRepository bookingRepository;
+    private final UserRepository userRepository;
+    private final ServiceProviderRepository providerRepository;
+    private final ServiceProvidedRepository serviceRepository;
+    
+    @Transactional
+    public BookingResponseDTO createBooking(Long customerId, BookingRequestDTO dto) {
+        User customer = userRepository.findById(customerId)
+            .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
+        
+        ServiceProviderUser provider = providerRepository.findById(dto.getProviderId())
+            .orElseThrow(() -> new ResourceNotFoundException("Provider not found"));
+        
+        ServiceProvided service = serviceRepository.findById(dto.getServiceId())
+            .orElseThrow(() -> new ResourceNotFoundException("Service not found"));
+        
+        // Check for time slot conflicts
+        List<Booking> conflicts = bookingRepository.findConflictingBookings(
+            dto.getProviderId(), dto.getStartTime(), dto.getEndTime());
+        
+        if (!conflicts.isEmpty()) {
+            throw new BookingConflictException("Provider is not available for the selected time slot");
+        }
+        
+        Booking booking = new Booking();
+        booking.setCustomer(customer);
+        booking.setProvider(provider);
+        booking.setService(service);
+        booking.setStartTime(dto.getStartTime());
+        booking.setEndTime(dto.getEndTime());
+        booking.setServiceAddress(dto.getServiceAddress());
+        booking.setSpecialInstructions(dto.getSpecialInstructions());
+        booking.setStatus(BookingStatus.PENDING);
+        
+        Booking saved = bookingRepository.save(booking);
+        return mapToDTO(saved);
+    }
+    
+    @Transactional(readOnly = true)
+    public Page<BookingResponseDTO> getCustomerBookings(Long customerId, Pageable pageable) {
+        return bookingRepository.findByCustomerId(customerId, pageable).map(this::mapToDTO);
+    }
+    
+    @Transactional(readOnly = true)
+    public Page<BookingResponseDTO> getProviderBookings(Long providerId, Pageable pageable) {
+        return bookingRepository.findByProviderId(providerId, pageable).map(this::mapToDTO);
+    }
+    
+    @Transactional(readOnly = true)
+    public BookingResponseDTO getBookingById(Long bookingId) {
+        Booking booking = bookingRepository.findById(bookingId)
+            .orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
+        return mapToDTO(booking);
+    }
+    
+    @Transactional
+    public BookingResponseDTO updateBookingStatus(Long bookingId, BookingStatus newStatus) {
+        Booking booking = bookingRepository.findById(bookingId)
+            .orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
+        
+        booking.setStatus(newStatus);
+        Booking updated = bookingRepository.save(booking);
+        return mapToDTO(updated);
+    }
+    
+    @Transactional
+    public BookingResponseDTO updateBooking(Long bookingId, Long customerId, BookingRequestDTO dto) {
+        Booking booking = bookingRepository.findById(bookingId)
+            .orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
+        
+        if (!booking.getCustomer().getId().equals(customerId)) {
+            throw new IllegalArgumentException("Booking does not belong to this customer");
+        }
+        
+        if (booking.getStatus() != BookingStatus.PENDING) {
+            throw new IllegalStateException("Can only update pending bookings");
+        }
+        
+        // Check for conflicts if time is being changed
+        if (!booking.getStartTime().equals(dto.getStartTime()) || 
+            !booking.getEndTime().equals(dto.getEndTime())) {
+            
+            List<Booking> conflicts = bookingRepository.findConflictingBookings(
+                booking.getProvider().getId(), dto.getStartTime(), dto.getEndTime());
+            
+            conflicts.removeIf(b -> b.getId().equals(bookingId));
+            
+            if (!conflicts.isEmpty()) {
+                throw new BookingConflictException("Time slot is not available");
+            }
+            
+            booking.setStartTime(dto.getStartTime());
+            booking.setEndTime(dto.getEndTime());
+        }
+        
+        booking.setServiceAddress(dto.getServiceAddress());
+        booking.setSpecialInstructions(dto.getSpecialInstructions());
+        
+        Booking updated = bookingRepository.save(booking);
+        return mapToDTO(updated);
+    }
+    
+    @Transactional
+    public void cancelBooking(Long bookingId, Long userId) {
+        Booking booking = bookingRepository.findById(bookingId)
+            .orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
+        
+        boolean isCustomer = booking.getCustomer().getId().equals(userId);
+        boolean isProvider = booking.getProvider().getUser().getId().equals(userId);
+        
+        if (!isCustomer && !isProvider) {
+            throw new IllegalArgumentException("User not authorized to cancel this booking");
+        }
+        
+        if (booking.getStatus() == BookingStatus.COMPLETED) {
+            throw new IllegalStateException("Cannot cancel completed booking");
+        }
+        
+        booking.setStatus(BookingStatus.CANCELLED);
+        bookingRepository.save(booking);
+    }
+    
+    private BookingResponseDTO mapToDTO(Booking booking) {
+        BookingResponseDTO dto = new BookingResponseDTO();
+        dto.setId(booking.getId());
+        dto.setCustomerId(booking.getCustomer().getId());
+        dto.setCustomerName(booking.getCustomer().getName());
+        dto.setProviderId(booking.getProvider().getId());
+        dto.setProviderName(booking.getProvider().getUser().getName());
+        dto.setServiceId(booking.getService().getId());
+        dto.setServiceName(booking.getService().getName());
+        dto.setStartTime(booking.getStartTime());
+        dto.setEndTime(booking.getEndTime());
+        dto.setStatus(booking.getStatus().name());
+        dto.setServiceAddress(booking.getServiceAddress());
+        dto.setSpecialInstructions(booking.getSpecialInstructions());
+        dto.setCreatedAt(booking.getCreatedAt());
+        return dto;
+    }
+}
+Controllers
+Service Category Controller (Admin only)
+javapackage com.easehome.controller;
+
+import com.easehome.dto.ServiceCategoryDTO;
+import com.easehome.service.ServiceCategoryService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/categories")
+@RequiredArgsConstructor
+public class ServiceCategoryController {
+    
+    private final ServiceCategoryService categoryService;
+    
+    @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ServiceCategoryDTO> createCategory(@Valid @RequestBody ServiceCategoryDTO dto) {
+        return new ResponseEntity<>(categoryService.createCategory(dto), HttpStatus.CREATED);
+    }
+    
+    @GetMapping
+    public ResponseEntity<Page<ServiceCategoryDTO>> getAllCategories(Pageable pageable) {
+        return ResponseEntity.ok(categoryService.getAllCategories(pageable));
+    }
+    
+    @GetMapping("/{id}")
+    public ResponseEntity<ServiceCategoryDTO> getCategoryById(@PathVariable Long id) {
+        return ResponseEntity.ok(categoryService.getCategoryById(id));
+    }
+    
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ServiceCategoryDTO> updateCategory(
+            @PathVariable Long id, 
+            @Valid @RequestBody ServiceCategoryDTO dto) {
+        return ResponseEntity.ok(categoryService.updateCategory(id, dto));
+    }
+    
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteCategory(@PathVariable Long id) {
+        categoryService.deleteCategory(id);
+        return ResponseEntity.noContent().build();
+    }
+}
+Service Provider Controller
+javapackage com.easehome.controller;
+
+import com.easehome.dto.ServiceProviderProfileDTO;
+import com.easehome.service.ServiceProviderService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/providers")
+@RequiredArgsConstructor
+public class ServiceProviderController {
+    
+    private final ServiceProviderService providerService;
+    
+    @PostMapping("/profile")
+    @PreAuthorize("hasRole('SERVICE_PROVIDER')")
+    public ResponseEntity<ServiceProviderProfileDTO> createProfile(
+            Authentication authentication,
+            @Valid @RequestBody ServiceProviderProfileDTO dto) {
+        Long userId = Long.parseLong(authentication.getName());
+        return new ResponseEntity<>(providerService.createProfile(userId, dto), HttpStatus.CREATED);
+    }
+    
+    @GetMapping("/profile")
+    @PreAuthorize("hasRole('SERVICE_PROVIDER')")
+    public ResponseEntity<ServiceProviderProfileDTO> getMyProfile(Authentication authentication) {
+        Long userId = Long.parseLong(authentication.getName());
+        return ResponseEntity.ok(providerService.getProfileByUserId(userId));
+    }
+    
+    @PutMapping("/profile")
+    @PreAuthorize("hasRole('SERVICE_PROVIDER')")
+    public ResponseEntity<ServiceProviderProfileDTO> updateProfile(
+            Authentication authentication,
+            @Valid @RequestBody ServiceProviderProfileDTO dto) {
+        Long userId = Long.parseLong(authentication.getName());
+        return ResponseEntity.ok(providerService.updateProfile(userId, dto));
+    }
+    
+    @GetMapping
+    public ResponseEntity<Page<ServiceProviderProfileDTO>> getAllProviders(Pageable pageable) {
+        return ResponseEntity.ok(providerService.getAllApprovedProviders(pageable));
+    }
+}
+Service Provided Controller
+javapackage com.easehome.controller;
+
+import com.easehome.dto.ServiceProvidedDTO;
+import com.easehome.service.ServiceProvidedService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/services")
+@RequiredArgsConstructor
+public class ServiceProvidedController {
+    
+    private final ServiceProvidedService serviceProvidedService;
+    
+    @PostMapping("/provider/{providerId}")
+    @PreAuthorize("hasRole('SERVICE_PROVIDER')")
+    public ResponseEntity<ServiceProvidedDTO> createService(
+            @PathVariable Long providerId,
+            @Valid @RequestBody ServiceProvidedDTO dto) {
+        return new ResponseEntity<>(serviceProvidedService.createService(providerId, dto), HttpStatus.CREATED);
+    }
+    
+    @GetMapping("/search")
+    public ResponseEntity<Page<ServiceProvidedDTO>> searchServices(
+            @RequestParam(required = false) String keyword,
+            Pageable pageable) {
+        return ResponseEntity.ok(serviceProvidedService.searchServices(keyword, pageable));
+    }
+    
+    @GetMapping("/category/{categoryId}")
+    public ResponseEntity<Page<ServiceProvidedDTO>> getServicesByCategory(
+            @PathVariable Long categoryId,
+            Pageable pageable) {
+        return ResponseEntity.ok(serviceProvidedService.getServicesByCategory(categoryId, pageable));
+    }
+    
+    @GetMapping("/provider/{providerId}")
+    public ResponseEntity<List<ServiceProvidedDTO>> getServicesByProvider(@PathVariable Long providerId) {
+        return ResponseEntity.ok(serviceProvidedService.getServicesByProvider(providerId));
+    }
+    
+    @GetMapping("/{id}")
+    public ResponseEntity<ServiceProvidedDTO> getServiceById(@PathVariable Long id) {
+        return ResponseEntity.ok(serviceProvidedService.getServiceById(id));
+    }
+    
+    @PutMapping("/{serviceId}/provider/{providerId}")
+    @PreAuthorize("hasRole('SERVICE_PROVIDER')")
+    public ResponseEntity<ServiceProvidedDTO> updateService(
+            @PathVariable Long providerId,
+            @PathVariable Long serviceId,
+            @Valid @RequestBody ServiceProvidedDTO dto) {
+        return ResponseEntity.ok(serviceProvidedService.updateService(providerId, serviceId, dto));
+    }
+    
+    @DeleteMapping("/{serviceId}/provider/{providerId}")
+    @PreAuthorize("hasRole('SERVICE_PROVIDER')")
+    public ResponseEntity<Void> deleteService(
+            @PathVariable Long providerId,
+            @PathVariable Long serviceId) {
+        serviceProvidedService.deleteService(providerId, serviceId);
+        return ResponseEntity.noContent().build();
+    }
+}
+Booking Controller
+javapackage com.easehome.controller;
+
+import com.easehome.dto.BookingRequestDTO;
+import com.easehome.dto.BookingResponseDTO;
+import com.easehome.enums.BookingStatus;
+import com.easehome.service.BookingService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/bookings")
+@RequiredArgsConstructor
+public class BookingController {
+    
+    private final BookingService bookingService;
+    
+    @PostMapping
+    @PreAuthorize("hasRole('CUSTOMER')")
+    public ResponseEntity<BookingResponseDTO> createBooking(
+            Authentication authentication,
+            @Valid @RequestBody BookingRequestDTO dto) {
+        Long customerId = Long.parseLong(authentication.getName());
+        return new ResponseEntity<>(bookingService.createBooking(customerId, dto), HttpStatus.CREATED);
+    }
+    
+    @GetMapping("/customer")
+    @PreAuthorize("hasRole('CUSTOMER')")
+    public ResponseEntity<Page<BookingResponseDTO>> getMyBookings(
+            Authentication authentication,
+            Pageable pageable) {
+        Long customerId = Long.parseLong(authentication.getName());
+        return ResponseEntity.ok(bookingService.getCustomerBookings(customerId, pageable));
+    }
+    
+    @GetMapping("/provider/{providerId}")
+    @PreAuthorize("hasRole('SERVICE_PROVIDER')")
+    public ResponseEntity<Page<BookingResponseDTO>> getProviderBookings(
+            @PathVariable Long providerId,
+            Pageable pageable) {
+        return ResponseEntity.ok(bookingService.getProviderBookings(providerId, pageable));
+    }
+    
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'SERVICE_PROVIDER')")
+    public ResponseEntity<BookingResponseDTO> getBookingById(@PathVariable Long id) {
+        return ResponseEntity.ok(bookingService.getBookingById(id));
+    }
+    
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('CUSTOMER')")
+    public ResponseEntity<BookingResponseDTO> updateBooking(
+            @PathVariable Long id,
+            Authentication authentication,
+            @Valid @RequestBody BookingRequestDTO dto) {
+        Long customerId = Long.parseLong(authentication.getName());
+        return ResponseEntity.ok(bookingService.updateBooking(id, customerId, dto));
+    }
+    
+    @PatchMapping("/{id}/status")
+    @PreAuthorize("hasRole('SERVICE_PROVIDER')")
+    public ResponseEntity<BookingResponseDTO> updateBookingStatus(
+            @PathVariable Long id,
+            @RequestParam BookingStatus status) {
+        return ResponseEntity.ok(bookingService.updateBookingStatus(id, status));
+    }
+    
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'SERVICE_PROVIDER')")
+    public ResponseEntity<Void> cancelBooking(
+            @PathVariable Long id,
+            Authentication authentication) {
+        Long userId = Long.parseLong(authentication.getName());
+        bookingService.cancelBooking(id, userId);
+        return ResponseEntity.noContent().build();
+    }
+}
